@@ -1,0 +1,23 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function profile() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function active() { return signedIn() && profile().blocked == false; }
+    function isAdmin() { return active() && profile().role == 'admin'; }
+
+    match /users/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid || isAdmin();
+      allow list: if isAdmin();
+      // người mới luôn là giáo viên, không tự cấp quyền quản trị được
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.role == 'teacher' && request.resource.data.blocked == false;
+      allow update: if isAdmin() || (signedIn() && request.auth.uid == uid
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'blocked']));
+
+      match /{collection}/{docId} {
+        allow read, write: if isAdmin() || (active() && request.auth.uid == uid);
+      }
+    }
+  }
+}
