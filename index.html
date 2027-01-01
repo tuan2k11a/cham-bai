@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chấm bài thông minh</title>
+<link rel="icon" href="logo.png">
+<link rel="apple-touch-icon" href="logo.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lexend:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="loading" class="splash"><div class="loader"><img src="logo.png" alt=""><span>Đang tải…</span></div></div>
+
+<div id="login" class="splash" hidden>
+  <i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i>
+  <div class="card login">
+    <img class="avatar" src="logo.png" alt="Logo">
+    <h1>Chấm bài thông minh</h1>
+    <p class="muted">Đăng nhập để lưu đề, đáp án và điểm của bạn</p>
+    <button id="gLogin" class="wide"><b class="g">G</b> Đăng nhập bằng Google</button>
+    <div class="or">hoặc</div>
+    <form id="pwForm">
+      <input id="dName" class="wide" placeholder="Họ tên (khi tạo tài khoản)" autocomplete="name">
+      <input id="uName" class="wide" placeholder="Tên đăng nhập" autocomplete="username" required>
+      <input id="uPass" class="wide" type="password" placeholder="Mật khẩu (từ 6 ký tự)" autocomplete="current-password" required>
+      <button class="pri wide" name="mode" value="in">Đăng nhập</button>
+      <button class="wide" name="mode" value="up">Tạo tài khoản mới</button>
+    </form>
+    <p id="loginMsg" class="err"></p>
+  </div>
+</div>
+
+<div id="app" hidden>
+<aside>
+  <div class="brand"><img src="logo.png" alt=""> <div>Chấm Bài<small>Nhanh · Chuẩn · Thông minh</small></div></div>
+<nav>
+  <button data-tab="home" class="on">🏠 <span>Trang chủ</span></button>
+  <button data-tab="exams">📝 <span>Đề và đáp án</span></button>
+  <button data-tab="sheets">🖨️ <span>In phiếu</span></button>
+  <button data-tab="scan">📷 <span>Chấm bài</span></button>
+  <button data-tab="results">📋 <span>Kết quả</span></button>
+  <button data-tab="analysis">📈 <span>Năng lực</span></button>
+  <button data-tab="admin" id="adminBtn" hidden>🛡️ <span>Quản trị</span></button>
+  <button data-tab="backup">💾 <span>Dữ liệu</span></button>
+</nav>
+  <button id="theme" title="Đổi giao diện sáng / tối">🌙 Giao diện tối</button>
+  <div id="account"><span id="who"></span><button id="logout" hidden>Đăng xuất</button></div>
+</aside>
+<main>
+<div id="banner" class="banner" hidden></div>
+
+<section class="tab on" id="home">
+  <div class="hero">
+    <div><p id="hello"></p><h2>Chấm cả lớp chỉ trong vài phút</h2>
+      <button class="go" data-go="scan">📷 Chấm bài ngay</button> <button class="ghost" data-go="exams">📝 Soạn đáp án</button></div>
+    <img src="logo.png" alt="">
+  </div>
+  <div id="homeStats" class="stats"></div>
+  <div class="steps">
+    <button data-go="exams"><b>1</b><span>Tạo đề và dán đáp án</span></button>
+    <button data-go="sheets"><b>2</b><span>In phiếu cho học sinh</span></button>
+    <button data-go="scan"><b>3</b><span>Quét phiếu để chấm</span></button>
+    <button data-go="analysis"><b>4</b><span>Xem năng lực học sinh</span></button>
+  </div>
+  <div class="card"><h2>Chấm gần đây</h2><div id="recent" class="scroll"></div></div>
+</section>
+
+<section class="tab" id="exams">
+  <div class="card">
+    <h2>Bài kiểm tra</h2>
+    <div class="row">
+      <select id="examSel"></select>
+      <button id="newExam" class="pri">+ Tạo bài mới</button>
+      <button id="delExam" class="bad">Xoá bài này</button>
+    </div>
+    <div id="examForm">
+      <div class="row">
+        <label>Tên bài<input id="title" size="36"></label>
+        <label>Thang điểm quy đổi<input id="scale" type="number" min="1" step="1" size="5"></label>
+      </div>
+      <div class="row">
+        <label>Điểm / câu ABCD<input id="pMc" type="number" min="0" step="0.05"></label>
+        <label>Điểm / câu Đúng-Sai (đúng cả 4 ý)<input id="pTf" type="number" min="0" step="0.25"></label>
+        <label>Điểm / câu trả lời ngắn<input id="pSh" type="number" min="0" step="0.05"></label>
+        <label>Điểm / câu tự luận (mặc định)<input id="pEs" type="number" min="0" step="0.25"></label>
+      </div>
+      <p class="muted">Câu Đúng-Sai: đúng 1 ý được 10%, 2 ý 25%, 3 ý 50%, 4 ý 100% số điểm của câu.</p>
+    </div>
+  </div>
+  <div class="card" id="keyCard">
+    <h2>Đáp án theo mã đề</h2>
+    <div class="row">
+      <label>Mã đề (3 chữ số)<input id="code" inputmode="numeric" maxlength="3" size="6" placeholder="101"></label>
+      <span id="codeList" class="row"></span>
+    </div>
+    <label class="drop" id="drop">
+      <b>📂 Tải file đề hoặc file đáp án (tối đa 500 MB)</b>
+      <span class="muted">Word (.docx), Excel (.xlsx), PDF có chữ, .txt, .csv. Bấm để chọn hoặc kéo thả vào đây.</span>
+      <input type="file" id="keyFile" accept=".docx,.xlsx,.pdf,.txt,.csv">
+    </label>
+    <p id="fileMsg"></p>
+    <textarea id="keyText" placeholder="Dán đáp án theo đúng thứ tự câu, cách nhau bằng dấu cách hoặc xuống dòng. Ví dụ:
+1.A 2.B 3.C 4.D
+ABCDDCBA
+ĐSĐS SSĐĐ
+-1,5  12  0,25
+TL  TL:2"></textarea>
+    <p class="muted"><b>ABCD</b>: viết liền hoặc rời (ABCD = 4 câu). <b>Đúng-Sai</b>: 4 chữ Đ/S cho một câu. <b>Trả lời ngắn</b>: số tối đa 6 ký tự, kể cả dấu trừ và dấu phẩy. <b>Tự luận</b>: TL, hoặc TL:2 nếu câu đó 2 điểm. Tối đa 200 câu. Nếu có số thứ tự thì viết "17. 2,5" (có dấu cách sau dấu chấm).</p>
+    <div class="row">
+      <button id="saveKey" class="pri">Lưu đáp án mã đề này</button>
+      <button id="delCode" class="bad">Xoá mã đề này</button>
+      <span id="keyMsg"></span>
+    </div>
+    <p id="expiry" class="muted"></p>
+    <div id="keyPreview" class="scroll"></div>
+  </div>
+</section>
+
+<section class="tab" id="sheets">
+  <div class="card">
+    <h2>Phiếu trả lời</h2>
+    <div class="row">
+      <label>Bài<select id="sheetExam"></select></label>
+      <label>Mã đề<select id="sheetCode"></select></label>
+      <button id="printOne" class="pri">In mã đề này</button>
+      <button id="printAll">In tất cả mã đề</button>
+    </div>
+    <p class="muted">Khi in chọn khổ A4, tỉ lệ 100%, lề "Không". Giữ nguyên các ô vuông đen. Nếu phiếu có nhiều trang, học sinh phải tô số báo danh ở <b>mọi trang</b>.</p>
+    <div id="preview"></div>
+  </div>
+</section>
+
+<section class="tab" id="scan">
+  <div class="card">
+    <h2>Quét phiếu</h2>
+    <div class="row">
+      <label>Bài đang chấm<select id="scanExam"></select></label>
+      <button id="camStart" class="pri">Bật camera</button>
+      <button id="camShot" disabled>Chụp và chấm</button>
+      <label class="inline"><input type="checkbox" id="auto" checked> Tự chụp khi phiếu đứng yên</label>
+      <label>Hoặc chọn ảnh từ máy scan / điện thoại<input type="file" id="files" accept="image/*" multiple></label>
+    </div>
+    <p id="scanMsg" class="muted">Đặt phiếu phẳng, đủ sáng, thấy cả 4 ô vuông đen ở góc. Máy scan: lưu dạng JPG hoặc PNG (khoảng 200 dpi).</p>
+    <p class="muted">Mẹo: webcam máy tính thì xoay ngang tờ phiếu cho to, đủ sáng, không để bóng che.</p>
+    <video id="video" playsinline muted hidden></video>
+  </div>
+  <div class="card" id="review" hidden>
+    <h2>Kiểm tra trước khi lưu</h2>
+    <div class="row">
+      <label>Số báo danh<input id="rSbd" inputmode="numeric" maxlength="6" size="8"></label>
+      <label>Mã đề<input id="rCode" inputmode="numeric" maxlength="3" size="5"></label>
+      <label>Họ tên (tuỳ chọn)<input id="rName"></label>
+      <strong id="rScore"></strong>
+    </div>
+    <div id="rWarn"></div>
+    <img id="rNameImg" alt="Phần họ tên" style="max-width:100%">
+    <canvas id="warp"></canvas>
+    <p class="muted">Xanh: đúng. Đỏ: tô sai. Vòng xanh rỗng: đáp án đúng chưa được tô. Sửa ô "Bài làm" nếu máy đọc nhầm.</p>
+    <div id="rEssays"></div>
+    <div class="scroll"><table id="rTable"></table></div>
+    <div class="row">
+      <button id="rSave" class="pri">Lưu và sang phiếu tiếp</button>
+      <button id="rSkip">Bỏ qua</button>
+    </div>
+  </div>
+</section>
+
+<section class="tab" id="results">
+  <div class="card">
+    <h2>Kết quả</h2>
+    <div class="row">
+      <label>Bài<select id="resExam"></select></label>
+      <button id="csv" class="pri">Xuất Excel (CSV)</button>
+    </div>
+    <p id="stats" class="muted"></p>
+    <div class="scroll"><table id="resTable"></table></div>
+  </div>
+</section>
+
+<section class="tab" id="analysis">
+  <div class="card">
+    <h2>Năng lực từng học sinh</h2>
+    <div class="row">
+      <label>Học sinh (theo số báo danh)<select id="stuSel"></select></label>
+      <button id="printReport">In báo cáo</button>
+    </div>
+    <div id="stuReport"></div>
+  </div>
+  <div class="card no-print">
+    <h2>Câu hỏi khó của lớp</h2>
+    <div class="row"><label>Bài và mã đề<select id="qaSel"></select></label></div>
+    <div id="qaReport" class="scroll"></div>
+  </div>
+</section>
+
+<section class="tab" id="admin">
+  <div class="card">
+    <h2>Người dùng</h2>
+    <div id="adminStats" class="stats"></div>
+    <div class="row"><input id="userFind" placeholder="Tìm theo tên hoặc email"><button id="adminReload">Tải lại</button></div>
+    <div class="scroll"><table id="userTable"></table></div>
+  </div>
+</section>
+
+<section class="tab" id="backup">
+  <div class="card">
+    <h2>Sao lưu dữ liệu</h2>
+    <p id="whereData"></p>
+    <p class="muted">Đáp án và điểm được tự xoá sau 1 năm kể từ lần lưu cuối (việc xoá diễn ra khi mở trang).</p>
+    <div class="row">
+      <button id="export" class="pri">Tải bản sao lưu</button>
+      <label>Khôi phục từ file<input type="file" id="import" accept=".json"></label>
+      <button id="wipe" class="bad">Xoá toàn bộ dữ liệu</button>
+    </div>
+  </div>
+</section>
+</main>
+</div>
+<div id="printArea"></div>
+<div id="toasts" aria-live="polite"></div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script src="importer.js"></script>
+<script src="analysis.js"></script>
+<script src="ui.js"></script>
+<script src="cloud.js"></script>
+</body>
+</html>
